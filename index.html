@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Air Draw — Hand Gesture Canvas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ─── INTRO PAGE ──────────────────────────────────────────────── -->
+<div id="intro">
+  <div class="intro-grid"></div>
+  <div class="intro-glow"></div>
+
+  <div class="intro-content">
+    <div class="intro-badge">
+      <div class="badge-dot"></div>
+      GESTURE CANVAS · v2.0
+    </div>
+
+    <h1 class="intro-title">
+      <span class="word-air">AIR</span><br>
+      <span class="word-draw">DRAW</span>
+    </h1>
+
+    <p class="intro-subtitle">
+      Draw in the air using your hand gestures.<br>
+      No touch, no mouse — just your hands.
+    </p>
+
+    <div class="intro-gestures">
+      <div class="gesture-card">
+        <div class="gesture-icon">🤌</div>
+        <div class="gesture-label">PINCH</div>
+        <div>Draw on canvas</div>
+      </div>
+      <div class="gesture-card">
+        <div class="gesture-icon">✊</div>
+        <div class="gesture-label">FIST</div>
+        <div>Move drawing</div>
+      </div>
+      <div class="gesture-card">
+        <div class="gesture-icon">✋</div>
+        <div class="gesture-label">OPEN</div>
+        <div>Flat Hand<br>to Pause</div>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn">
+      <div class="start-btn-inner">
+        <div class="start-btn-icon">✦</div>
+        START DRAWING
+      </div>
+    </button>
+
+    <div class="intro-hint">CAMERA PERMISSION REQUIRED</div>
+  </div>
+</div>
+
+<!-- ─── LOADING ─────────────────────────────────────────────────── -->
+<div id="loading">
+  <div class="spinner"></div>
+  <div id="loadingText">Loading hand tracking model…</div>
+</div>
+
+<!-- ─── MAIN CONTAINER ───────────────────────────────────────────── -->
+<div id="container">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="drawCanvas"></canvas>
+  <canvas id="overlayCanvas"></canvas>
+
+  <!-- TOP UI BAR -->
+  <div id="ui">
+    <div id="title">✦ AIR<span>DRAW</span></div>
+
+    <div class="sep"></div>
+
+    <!-- Color Palette -->
+    <div class="color-palette" id="colorPalette">
+      <button class="color-btn" data-color="#000000" style="background:#000000;border-color:rgba(255,255,255,0.4);" title="Black"></button>
+      <button class="color-btn active" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+      <button class="color-btn" data-color="#f87171" style="background:#f87171;" title="Red"></button>
+      <button class="color-btn" data-color="#fb923c" style="background:#fb923c;" title="Orange"></button>
+      <button class="color-btn" data-color="#facc15" style="background:#facc15;" title="Yellow"></button>
+      <button class="color-btn" data-color="#4ade80" style="background:#4ade80;" title="Green"></button>
+      <button class="color-btn" data-color="#60a5fa" style="background:#60a5fa;" title="Blue"></button>
+      <button class="color-btn" data-color="#a78bfa" style="background:#a78bfa;" title="Purple"></button>
+      <button class="color-btn" data-color="#f472b6" style="background:#f472b6;" title="Pink"></button>
+    </div>
+
+    <div class="sep"></div>
+
+    <!-- Brush Size -->
+    <span id="sizeLabel">SIZE</span>
+    <input type="range" id="sizeSlider" min="2" max="30" value="6">
+    <span id="sizeVal">6</span>
+
+    <div class="sep"></div>
+
+    <!-- Action Buttons -->
+    <button id="adaptiveBtn" class="ui-btn active-purple">⟳ ADAPTIVE</button>
+    <button id="eraserBtn" class="ui-btn">⌫ ERASER</button>
+    <button id="undoBtn" class="ui-btn">↩ UNDO</button>
+    <button id="clearBtn" class="ui-btn">✕ CLEAR</button>
+    <button id="saveBtn" class="ui-btn">↓ SAVE</button>
+  </div>
+
+  <!-- Mobile toolbar (visible on small screens) -->
+  <div id="mobileToolbar">
+    <div class="mobile-colors" id="mobileColors"></div>
+    <div class="mobile-actions">
+      <button id="mobileEraserBtn" class="mob-btn">⌫</button>
+      <button id="mobileUndoBtn" class="mob-btn">↩</button>
+      <button id="mobileClearBtn" class="mob-btn">✕</button>
+      <button id="mobileSaveBtn" class="mob-btn save">↓</button>
+    </div>
+  </div>
+
+  <div id="gestureIndicator"></div>
+  <div id="status">Starting camera…</div>
+
+  <div class="legend" id="legend">
+    <span>✦ PINCH</span> index + thumb → Draw<br>
+    <span>✦ FIST</span>  close hand → Move<br>
+    <span>✦ OPEN</span>  flat hand  → Idle
+  </div>
+</div>
+
+<!-- ─── FOOTER ──────────────────────────────────────────────────── -->
+<div id="footer">
+  <span class="footer-text">CRAFTED WITH</span>
+  <span class="footer-heart">♥</span>
+  <span class="footer-text">BY</span>
+  <span class="footer-name">ANUSHWET MALVI</span>
+  <span class="footer-year">· 2026</span>
+</div>
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
